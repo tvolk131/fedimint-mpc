@@ -1,0 +1,37 @@
+[package]
+name = "fedimint-mpc-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+anyhow = "1.0.98"
+arbitrary = { version = "1", features = ["derive"] }
+libfuzzer-sys = "0.4"
+mpc = { package = "fedimint-mpc", path = ".." }
+sha2 = "0.10"
+tokio = { version = "1.48.0", features = ["rt"] }
+
+[[bin]]
+name = "reconstruct"
+path = "fuzz_targets/reconstruct.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "replay_judge"
+path = "fuzz_targets/replay_judge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "transport_fuzz"
+path = "fuzz_targets/transport_fuzz.rs"
+test = false
+doc = false
+bench = false

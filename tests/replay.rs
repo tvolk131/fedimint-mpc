@@ -137,7 +137,7 @@ async fn run(fault: Fault) -> Run {
         .map(|mut transport| {
             let circuit = circuit.clone();
 
-            fedimint_core::runtime::spawn("mpc party", async move {
+            tokio::spawn(async move {
                 let party = transport.party;
                 let result = direct::generate(
                     &mut transport,
@@ -339,7 +339,7 @@ async fn relay_witnesses_convict_silent_sender_and_resist_framing() {
         .into_iter()
         .map(|mut transport| {
             let circuit = circuit.clone();
-            fedimint_core::runtime::spawn("mpc party", async move {
+            tokio::spawn(async move {
                 let party = transport.party;
                 let _ = direct::generate(
                     &mut transport,

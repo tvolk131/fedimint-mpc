@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use mpc::direct::{self, Share, reconstruct};
@@ -58,7 +58,7 @@ async fn measure(fed_size: usize, parties: usize, degree: usize, batch: usize) -
     let rounds = Arc::new(AtomicU64::new(0));
     let bytes = Arc::new(AtomicU64::new(0));
     let max_msg = Arc::new(AtomicU64::new(0));
-    let start = fedimint_core::time::now();
+    let start = Instant::now();
 
     let tasks: Vec<_> = mesh(parties)
         .into_iter()
@@ -72,7 +72,7 @@ async fn measure(fed_size: usize, parties: usize, degree: usize, batch: usize) -
                 max_msg: max_msg.clone(),
             };
 
-            fedimint_core::runtime::spawn("mpc party", async move {
+            tokio::spawn(async move {
                 direct::generate(
                     &mut transport,
                     params,
@@ -100,10 +100,7 @@ async fn measure(fed_size: usize, parties: usize, degree: usize, batch: usize) -
         }
     }
 
-    let local_secs = fedimint_core::time::now()
-        .duration_since(start)
-        .unwrap_or_default()
-        .as_secs_f64();
+    let local_secs = start.elapsed().as_secs_f64();
 
     Stats {
         fed_size,
@@ -176,11 +173,9 @@ fn bench_reconstruct(fed_size: usize, f: usize, share_count: usize, corrupt: usi
         })
         .collect();
 
-    let start = fedimint_core::time::now();
+    let start = Instant::now();
     let rec = reconstruct(&payment_hash, threshold, &shares).expect("reconstructs");
-    let elapsed = fedimint_core::time::now()
-        .duration_since(start)
-        .unwrap_or_default();
+    let elapsed = start.elapsed();
     assert_eq!(rec.preimage, preimage);
     assert_eq!(rec.rejected.len(), corrupt);
     println!(

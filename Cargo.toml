@@ -1,27 +1,45 @@
 [package]
-authors = { workspace = true }
-description = "Experimental honest-majority MPC that generates payment hashes nobody knows the preimage of"
-edition = { workspace = true }
-license = { workspace = true }
 name = "fedimint-mpc"
-version = { workspace = true }
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+authors = ["The Fedimint Developers"]
+license = "MIT"
+description = "Experimental honest-majority MPC that generates payment hashes nobody knows the preimage of"
+repository = "https://github.com/tvolk131/fedimint-mpc"
+readme = "README.md"
+keywords = ["mpc", "shamir", "cryptography", "lightning", "bolt12"]
+categories = ["cryptography"]
 
 [lib]
 name = "mpc"
 path = "src/lib.rs"
 
 [dependencies]
-anyhow = { workspace = true }
+anyhow = "1.0.98"
 gf256 = { version = "=0.3.1", features = ["no-tables"] }
-rand = { workspace = true }
-rand_chacha = { workspace = true }
+rand = "0.8.5"
+rand_chacha = "0.3.1"
 sha2 = "0.10"
-tokio = { workspace = true, features = ["sync"] }
+tokio = { version = "1.48.0", features = ["sync"] }
 zeroize = "1"
 
 [dev-dependencies]
-fedimint-core = { workspace = true }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync"] }
+proptest = "1"
+tokio = { version = "1.48.0", features = ["macros", "rt-multi-thread", "sync", "time"] }
 
-[lints]
-workspace = true
+[lints.clippy]
+dbg_macro = "deny"
+literal_string_with_formatting_args = "deny"
+
+[profile.dev.package]
+gf256 = { opt-level = 3 }
+rand = { opt-level = 3 }
+rand_chacha = { opt-level = 3 }
+zeroize = { opt-level = 3 }
+
+[profile.test]
+opt-level = 2
+
+[workspace]
+exclude = ["fuzz"]

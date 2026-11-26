@@ -59,7 +59,7 @@ async fn run(params: Params, batch: usize, salt: u8, target: Option<(u64, usize)
                 rounds: 0,
             };
 
-            fedimint_core::runtime::spawn("mpc party", async move {
+            tokio::spawn(async move {
                 let result = direct::generate(
                     &mut transport,
                     params,
